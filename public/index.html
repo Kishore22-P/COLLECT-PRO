@@ -43,9 +43,19 @@ https://github.com/Kishore22-P/COLLECT-PRO
         <span class="splash-sep s2">•</span>
         <span class="splash-word w3">Grow</span>
       </div>
+      <div class="splash-resume-loader" aria-hidden="true">
+        <div class="spinner"></div>
+      </div>
       <p id="splash-status-text" class="splash-status"></p>
     </div>
   </div>
+  <script>
+    if (localStorage.getItem('ks_logged_in') === '1') {
+      document.getElementById('auth-splash')?.classList.add('splash-fast-resume');
+      var st = document.getElementById('splash-status-text');
+      if (st) st.textContent = 'Opening KS Finance...';
+    }
+  </script>
 
   <!-- Login Page (Module 1) -->
   <main id="login-screen" class="login-screen hidden" aria-label="KS Finance Admin Login">

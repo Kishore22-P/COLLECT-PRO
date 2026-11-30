@@ -35,13 +35,16 @@ const ROUTES = {
   '/settings': { title: 'Settings', render: renderSettings }
 };
 
+const ALREADY_LOGGED_IN_KEY = 'ks_logged_in';
+const hasPriorSession = localStorage.getItem(ALREADY_LOGGED_IN_KEY) === '1';
+
 const state = {
   authenticated: false,
   user: null,
   settings: null,
   todayIST: getTodayISTClient(),
   deferredInstallPrompt: null,
-  introCompleted: false
+  introCompleted: hasPriorSession
 };
 
 const splashEl = document.getElementById('auth-splash');
@@ -55,12 +58,14 @@ const sidebarEl = document.getElementById('sidebar');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
 const INTRO_DURATION_MS = 2100;
-const introPromise = new Promise((resolve) => {
-  setTimeout(() => {
-    state.introCompleted = true;
-    resolve();
-  }, INTRO_DURATION_MS);
-});
+const introPromise = hasPriorSession
+  ? Promise.resolve()
+  : new Promise((resolve) => {
+      setTimeout(() => {
+        state.introCompleted = true;
+        resolve();
+      }, INTRO_DURATION_MS);
+    });
 
 async function waitForIntroIfNeeded() {
   if (!state.introCompleted) {
@@ -100,7 +105,8 @@ function showScreen(screen) {
 
   if (!splashEl.classList.contains('hidden')) {
     splashEl.classList.add('splash-leaving');
-    screenTransitionTimer = setTimeout(revealTarget, 420);
+    const delay = splashEl.classList.contains('splash-fast-resume') ? 160 : 420;
+    screenTransitionTimer = setTimeout(revealTarget, delay);
   } else {
     revealTarget();
   }
@@ -232,6 +238,7 @@ window.__ksNavigate = navigate;
 async function handleUnauthorized(message) {
   state.authenticated = false;
   state.user = null;
+  localStorage.removeItem(ALREADY_LOGGED_IN_KEY);
   try {
     await signOutAdmin();
   } catch {
@@ -245,6 +252,7 @@ async function handleUnauthorized(message) {
 async function handleLogout() {
   state.authenticated = false;
   state.user = null;
+  localStorage.removeItem(ALREADY_LOGGED_IN_KEY);
   await signOutAdmin();
   window.history.replaceState({}, '', '/login');
   showScreen('login');
@@ -269,6 +277,7 @@ function updateAdminProfileUI(user) {
 
 async function verifySessionWithBackend(firebaseUser) {
   if (!firebaseUser) {
+    localStorage.removeItem(ALREADY_LOGGED_IN_KEY);
     await waitForIntroIfNeeded();
     state.authenticated = false;
     state.user = null;
@@ -279,15 +288,18 @@ async function verifySessionWithBackend(firebaseUser) {
     return;
   }
 
-  showScreen('splash');
-  if (splashStatusEl && state.introCompleted) {
-    splashStatusEl.textContent = 'Verifying KS Finance admin session...';
+  if (!state.introCompleted) {
+    showScreen('splash');
+  } else if (splashStatusEl && !splashEl.classList.contains('hidden')) {
+    splashStatusEl.textContent = 'Opening KS Finance...';
   }
+
   try {
     const [session] = await Promise.all([api.get('/api/auth'), waitForIntroIfNeeded()]);
     state.authenticated = true;
     state.user = session.user;
     state.todayIST = session.today_ist || getTodayISTClient();
+    localStorage.setItem(ALREADY_LOGGED_IN_KEY, '1');
     updateSettingsUI(session.settings);
     updateAdminProfileUI(session.user);
     clearLoginError();
@@ -295,7 +307,14 @@ async function verifySessionWithBackend(firebaseUser) {
     await Promise.all([renderCurrentRoute(), refreshBadges()]);
   } catch (err) {
     await waitForIntroIfNeeded();
-    await handleUnauthorized(err.message || 'Authorization failed.');
+    if (err.status === 401 || err.status === 403) {
+      await handleUnauthorized(err.message || 'Authorization failed.');
+      return;
+    }
+    // Preserve persistent login if this is a transient server/network error
+    state.authenticated = false;
+    showScreen('login');
+    showLoginError(err.message || 'Could not reach server. Please retry without re-authenticating.');
   }
 }
 

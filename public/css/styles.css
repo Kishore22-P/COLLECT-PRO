@@ -213,6 +213,28 @@ button, input, select, textarea {
   letter-spacing: 0.02em;
 }
 
+.splash-resume-loader {
+  display: none;
+  margin-top: 4px;
+}
+
+/* Returning signed-in admin: skip the intro animation and resume fast */
+.auth-splash.splash-fast-resume {
+  background: var(--bg);
+}
+.auth-splash.splash-fast-resume .splash-ambient,
+.auth-splash.splash-fast-resume .splash-emblem,
+.auth-splash.splash-fast-resume .splash-tagline-row {
+  display: none;
+}
+.auth-splash.splash-fast-resume .splash-resume-loader {
+  display: block;
+}
+.auth-splash.splash-fast-resume .splash-status {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
 @keyframes ksMedallionReveal {
   0% {
     opacity: 0;
