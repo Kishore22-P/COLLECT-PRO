@@ -73,23 +73,19 @@ export default async function handler(req, res) {
     const whatsappTemplate = optionalString(body.whatsapp_template, 1000) ||
       'Hello {name}, reminder from {business}: Your pending balance is {balance} (Due Date: {due_date}). Kindly arrange payment. Thank you!';
 
-    const updated = await query(
-      `INSERT INTO app_settings (
-        id, business_name, tagline, contact_phone, business_address,
-        receipt_footer, default_collection_frequency, reminder_days_before,
-        whatsapp_template, updated_at
-      ) VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, NOW())
-      ON CONFLICT (id) DO UPDATE SET
-        business_name = EXCLUDED.business_name,
-        tagline = EXCLUDED.tagline,
-        contact_phone = EXCLUDED.contact_phone,
-        business_address = EXCLUDED.business_address,
-        receipt_footer = EXCLUDED.receipt_footer,
-        default_collection_frequency = EXCLUDED.default_collection_frequency,
-        reminder_days_before = EXCLUDED.reminder_days_before,
-        whatsapp_template = EXCLUDED.whatsapp_template,
-        updated_at = NOW()
-      RETURNING *`,
+    let updated = await query(
+      `UPDATE app_settings
+       SET business_name = $1,
+           tagline = $2,
+           contact_phone = $3,
+           business_address = $4,
+           receipt_footer = $5,
+           default_collection_frequency = $6,
+           reminder_days_before = $7,
+           whatsapp_template = $8,
+           updated_at = NOW()
+       WHERE id = 1
+       RETURNING *`,
       [
         businessName,
         tagline,
@@ -101,6 +97,27 @@ export default async function handler(req, res) {
         whatsappTemplate
       ]
     );
+
+    if (updated.rows.length === 0) {
+      updated = await query(
+        `INSERT INTO app_settings (
+          id, business_name, tagline, contact_phone, business_address,
+          receipt_footer, default_collection_frequency, reminder_days_before,
+          whatsapp_template, updated_at
+        ) VALUES (1, $1, $2, $3, $4, $5, $6, $7, $8, NOW())
+        RETURNING *`,
+        [
+          businessName,
+          tagline,
+          contactPhone,
+          businessAddress,
+          receiptFooter,
+          defaultCollectionFrequency,
+          reminderDays,
+          whatsappTemplate
+        ]
+      );
+    }
 
     return sendJson(res, 200, {
       message: 'Settings saved successfully.',

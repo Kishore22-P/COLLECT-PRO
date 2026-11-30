@@ -179,7 +179,84 @@ const SCHEMA_STATEMENTS = [
     whatsapp_template TEXT NOT NULL DEFAULT 'Hello {name}, reminder from {business}: Your pending balance is {balance} (Due Date: {due_date}). Kindly arrange payment. Thank you!',
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
-  `INSERT INTO app_settings (id) VALUES (1) ON CONFLICT (id) DO NOTHING`,
+  // Backfill missing columns if tables already existed in Neon from an earlier schema
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS customer_code VARCHAR(32)`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS name VARCHAR(140) NOT NULL DEFAULT ''`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS mobile VARCHAR(24) NOT NULL DEFAULT ''`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS place_address TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `ALTER TABLE customers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `UPDATE customers SET customer_code = 'KS-C' || LPAD(id::text, 4, '0') WHERE customer_code IS NULL OR customer_code = ''`,
+
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS loan_code VARCHAR(32)`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS customer_id BIGINT`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS amount_given NUMERIC(14, 2) NOT NULL DEFAULT 0`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS total_collectible NUMERIC(14, 2)`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS collection_amount NUMERIC(14, 2) NOT NULL DEFAULT 0`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS collection_frequency VARCHAR(24) NOT NULL DEFAULT 'Daily'`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS money_given_date DATE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS due_date DATE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `ALTER TABLE loans ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `UPDATE loans SET loan_code = 'KS-L' || LPAD(id::text, 4, '0') WHERE loan_code IS NULL OR loan_code = ''`,
+  `UPDATE loans SET total_collectible = amount_given WHERE total_collectible IS NULL`,
+
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS receipt_number VARCHAR(40)`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS loan_id BIGINT`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS customer_id BIGINT`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount NUMERIC(14, 2) NOT NULL DEFAULT 0`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS payment_date DATE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS payment_time TIME NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::time`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS payment_mode VARCHAR(32) NOT NULL DEFAULT 'Cash'`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS reference_note TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS collected_by VARCHAR(140) NOT NULL DEFAULT 'Admin'`,
+  `ALTER TABLE payments ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `UPDATE payments SET receipt_number = 'KS-' || TO_CHAR(payment_date, 'YYYYMMDD') || '-' || LPAD(id::text, 4, '0') WHERE receipt_number IS NULL OR receipt_number = ''`,
+
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS title VARCHAR(160) NOT NULL DEFAULT ''`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS category VARCHAR(64) NOT NULL DEFAULT 'Operations'`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS amount NUMERIC(14, 2) NOT NULL DEFAULT 0`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS expense_date DATE NOT NULL DEFAULT (CURRENT_TIMESTAMP AT TIME ZONE 'Asia/Kolkata')::date`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS payment_mode VARCHAR(32) NOT NULL DEFAULT 'Cash'`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS notes TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+  `ALTER TABLE expenses ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS business_name VARCHAR(140) NOT NULL DEFAULT 'KS Finance'`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS tagline VARCHAR(180) NOT NULL DEFAULT 'Track • Collect • Grow'`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS contact_phone VARCHAR(32) NOT NULL DEFAULT ''`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS business_address TEXT NOT NULL DEFAULT ''`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS receipt_footer TEXT NOT NULL DEFAULT 'Thank you for your payment with KS Finance.'`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS default_collection_frequency VARCHAR(24) NOT NULL DEFAULT 'Daily'`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS reminder_days_before INTEGER NOT NULL DEFAULT 3`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS whatsapp_template TEXT NOT NULL DEFAULT 'Hello {name}, reminder from {business}: Your pending balance is {balance} (Due Date: {due_date}). Kindly arrange payment. Thank you!'`,
+  `ALTER TABLE app_settings ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()`,
+
+  `DO $$
+   DECLARE
+     rec RECORD;
+   BEGIN
+     FOR rec IN
+       SELECT table_name, column_name
+       FROM information_schema.columns
+       WHERE table_schema = 'public'
+         AND is_nullable = 'NO'
+         AND column_default IS NULL
+         AND (
+           (table_name = 'customers' AND column_name NOT IN ('id','customer_code','name','mobile','place_address','notes','created_at','updated_at')) OR
+           (table_name = 'loans' AND column_name NOT IN ('id','loan_code','customer_id','amount_given','total_collectible','collection_amount','collection_frequency','money_given_date','due_date','notes','created_at','updated_at')) OR
+           (table_name = 'payments' AND column_name NOT IN ('id','receipt_number','loan_id','customer_id','amount','payment_date','payment_time','payment_mode','reference_note','collected_by','created_at')) OR
+           (table_name = 'expenses' AND column_name NOT IN ('id','title','category','amount','expense_date','payment_mode','notes','created_at','updated_at')) OR
+           (table_name = 'app_settings' AND column_name NOT IN ('id','business_name','tagline','contact_phone','business_address','receipt_footer','default_collection_frequency','reminder_days_before','whatsapp_template','updated_at'))
+         )
+     LOOP
+       EXECUTE format('ALTER TABLE %I ALTER COLUMN %I DROP NOT NULL', rec.table_name, rec.column_name);
+     END LOOP;
+   END $$`,
+
+  `INSERT INTO app_settings (id) SELECT 1 WHERE NOT EXISTS (SELECT 1 FROM app_settings WHERE id = 1)`,
   `CREATE INDEX IF NOT EXISTS idx_customers_name ON customers (LOWER(name))`,
   `CREATE INDEX IF NOT EXISTS idx_customers_mobile ON customers (mobile)`,
   `CREATE INDEX IF NOT EXISTS idx_loans_customer_id ON loans (customer_id)`,
