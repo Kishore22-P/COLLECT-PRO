@@ -14,6 +14,12 @@ export function sendJson(res, status, data) {
   res.end(JSON.stringify(data));
 }
 
+function sanitizeErrorMessage(rawMsg) {
+  return String(rawMsg || 'Unexpected server error')
+    .replace(/postgres(ql)?:\/\/[^\s'"]+/gi, '[DATABASE_URL]')
+    .slice(0, 260);
+}
+
 export function handleApiError(res, err) {
   if (err instanceof ApiError) {
     return sendJson(res, err.status, {
@@ -27,7 +33,8 @@ export function handleApiError(res, err) {
 
   console.error('[KS Finance API Error]', err);
 
-  const errCode = err?.code || '';
+  const innerErr = Array.isArray(err?.errors) && err.errors.length ? err.errors[0] : err;
+  const errCode = innerErr?.code || err?.code || '';
   if (errCode === '28P01' || errCode === '28000') {
     return sendJson(res, 503, {
       error: {
@@ -52,21 +59,20 @@ export function handleApiError(res, err) {
       }
     });
   }
-  if (errCode === 'ETIMEDOUT' || errCode === 'ECONNREFUSED' || errCode === '57P01') {
+  if (errCode === 'ETIMEDOUT' || errCode === 'ECONNREFUSED' || errCode === 'ENETUNREACH' || errCode === '57P01') {
     return sendJson(res, 503, {
       error: {
         code: 'DATABASE_UNREACHABLE',
-        message: 'Could not connect to Neon PostgreSQL right now. Please try again in a moment.'
+        message: `Could not connect to Neon PostgreSQL (${errCode}). Check DATABASE_URL and network access.`
       }
     });
   }
 
+  const safeDetail = sanitizeErrorMessage(innerErr?.message || err?.message);
   return sendJson(res, 500, {
     error: {
-      code: 'INTERNAL_ERROR',
-      message: process.env.NODE_ENV === 'development'
-        ? err?.message || 'Unexpected server error'
-        : 'An unexpected server error occurred. Please check server logs.'
+      code: errCode || err?.name || 'INTERNAL_ERROR',
+      message: `Server error${errCode ? ` (${errCode})` : ''}: ${safeDetail}`
     }
   });
 }

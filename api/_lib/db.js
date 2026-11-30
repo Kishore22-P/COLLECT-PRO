@@ -63,18 +63,48 @@ function isLocalDatabase(url) {
   return /localhost|127\.0\.0\.1|::1/i.test(url);
 }
 
-function getPool() {
-  if (poolInstance) return poolInstance;
-  const connectionString = getDatabaseUrl();
-  const isLocal = isLocalDatabase(connectionString);
+function buildPgPoolConfig(connectionString) {
+  let parsed;
+  try {
+    parsed = new URL(connectionString);
+  } catch {
+    throw new ApiError(
+      503,
+      'INVALID_DATABASE_URL',
+      'DATABASE_URL is not a valid PostgreSQL URL (expected postgresql://USER:PASSWORD@HOST/DATABASE).'
+    );
+  }
 
-  poolInstance = new pg.Pool({
-    connectionString,
-    ssl: isLocal ? false : { rejectUnauthorized: false },
+  if (!/^postgres(ql)?:$/i.test(parsed.protocol)) {
+    throw new ApiError(
+      503,
+      'INVALID_DATABASE_URL',
+      `Unsupported database protocol "${parsed.protocol}". Expected postgresql://.`
+    );
+  }
+
+  const isLocal = isLocalDatabase(parsed.hostname);
+  const database = parsed.pathname.replace(/^\//, '') || 'neondb';
+
+  return {
+    host: parsed.hostname,
+    port: parsed.port ? Number(parsed.port) : 5432,
+    user: decodeURIComponent(parsed.username || ''),
+    password: decodeURIComponent(parsed.password || ''),
+    database,
+    ssl: isLocal ? false : { rejectUnauthorized: false, servername: parsed.hostname },
     max: 3,
     idleTimeoutMillis: 10000,
     connectionTimeoutMillis: 10000
-  });
+  };
+}
+
+function getPool() {
+  if (poolInstance) return poolInstance;
+  const connectionString = getDatabaseUrl();
+  const config = buildPgPoolConfig(connectionString);
+
+  poolInstance = new pg.Pool(config);
 
   poolInstance.on('error', (err) => {
     console.error('[KS Finance PG Pool Error]', err?.message || err);
