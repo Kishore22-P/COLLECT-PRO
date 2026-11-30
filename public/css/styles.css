@@ -71,36 +71,163 @@ button, input, select, textarea {
   font-variant-numeric: tabular-nums;
 }
 
-/* ==================== Auth Boot Splash ==================== */
+/* ==================== Animated Brand Splash & Transitions ==================== */
 .auth-splash {
-  min-height: 100vh;
+  position: fixed;
+  inset: 0;
+  z-index: 100;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--navy-deep), var(--navy), var(--navy-soft));
+  background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-soft) 100%);
   padding: 24px;
+  overflow: hidden;
+  opacity: 1;
+  transform: scale(1);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.auth-splash.splash-leaving {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.splash-ambient {
+  position: absolute;
+  inset: -20%;
+  background:
+    radial-gradient(circle at 25% 25%, rgba(21, 94, 239, 0.42), transparent 42%),
+    radial-gradient(circle at 75% 75%, rgba(14, 159, 76, 0.32), transparent 42%),
+    radial-gradient(circle at 65% 20%, rgba(245, 158, 11, 0.2), transparent 36%);
+  animation: ksAmbientPulse 3.2s ease-in-out infinite alternate;
+  pointer-events: none;
 }
 
 .auth-splash-card {
+  position: relative;
+  z-index: 1;
   background: var(--surface);
-  border-radius: var(--radius-lg);
-  padding: 36px 40px;
+  border-radius: 22px;
+  padding: 38px 36px 30px;
   text-align: center;
-  box-shadow: var(--shadow-lg);
-  max-width: 360px;
+  box-shadow: 0 24px 60px rgba(4, 13, 36, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
+  max-width: 390px;
   width: 100%;
+  overflow: hidden;
+  animation: ksCardEnter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.auth-splash-card::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -120%;
+  width: 70%;
+  height: 100%;
+  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
+  animation: ksSheenSweep 1.35s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  pointer-events: none;
+}
+
+.splash-logo-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 22px;
 }
 
 .splash-logo {
-  max-width: 210px;
+  max-width: 260px;
+  width: 100%;
   height: auto;
-  margin-bottom: 20px;
+  animation: ksLogoPop 0.85s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-progress-track {
+  height: 5px;
+  width: 100%;
+  background: #E2E8F0;
+  border-radius: 999px;
+  overflow: hidden;
+  margin: 0 auto 14px;
+}
+
+.splash-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--navy), var(--royal), var(--green), var(--gold));
+  animation: ksProgressRun 1.5s 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
 }
 
 .splash-text {
-  color: var(--text-muted);
+  color: var(--navy);
+  font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
   font-size: 0.9rem;
-  margin: 14px 0 0;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  margin: 0;
+  animation: ksFadeUp 0.6s 0.35s ease both;
+}
+
+@keyframes ksCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.88);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ksLogoPop {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ksSheenSweep {
+  from { left: -120%; }
+  to { left: 160%; }
+}
+
+@keyframes ksProgressRun {
+  from { width: 0%; }
+  to { width: 100%; }
+}
+
+@keyframes ksFadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ksAmbientPulse {
+  from { transform: scale(1) rotate(0deg); opacity: 0.85; }
+  to { transform: scale(1.06) rotate(2deg); opacity: 1; }
+}
+
+.login-screen:not(.hidden) {
+  animation: ksFadeUp 0.4s ease both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .auth-splash-card,
+  .splash-logo,
+  .splash-progress-fill,
+  .splash-text,
+  .splash-ambient,
+  .auth-splash-card::after,
+  .login-screen:not(.hidden) {
+    animation: none !important;
+  }
+  .splash-progress-fill { width: 100%; }
 }
 
 .spinner {

@@ -40,10 +40,12 @@ const state = {
   user: null,
   settings: null,
   todayIST: getTodayISTClient(),
-  deferredInstallPrompt: null
+  deferredInstallPrompt: null,
+  introCompleted: false
 };
 
 const splashEl = document.getElementById('auth-splash');
+const splashStatusEl = document.getElementById('splash-status-text');
 const loginScreenEl = document.getElementById('login-screen');
 const appShellEl = document.getElementById('app-shell');
 const loginErrorBox = document.getElementById('login-error-box');
@@ -51,6 +53,20 @@ const loginErrorText = document.getElementById('login-error-text');
 const viewRoot = document.getElementById('view-root');
 const sidebarEl = document.getElementById('sidebar');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
+
+const INTRO_DURATION_MS = 1650;
+const introPromise = new Promise((resolve) => {
+  setTimeout(() => {
+    state.introCompleted = true;
+    resolve();
+  }, INTRO_DURATION_MS);
+});
+
+async function waitForIntroIfNeeded() {
+  if (!state.introCompleted) {
+    await introPromise;
+  }
+}
 
 function showLoginError(message) {
   if (!loginErrorBox || !loginErrorText) return;
@@ -62,11 +78,32 @@ function clearLoginError() {
   loginErrorBox?.classList.add('hidden');
 }
 
+let screenTransitionTimer = null;
+
 function showScreen(screen) {
-  splashEl.classList.toggle('hidden', screen !== 'splash');
-  loginScreenEl.classList.toggle('hidden', screen !== 'login');
-  appShellEl.classList.toggle('hidden', screen !== 'app');
-  refreshIcons();
+  clearTimeout(screenTransitionTimer);
+  if (screen === 'splash') {
+    splashEl.classList.remove('hidden', 'splash-leaving');
+    loginScreenEl.classList.add('hidden');
+    appShellEl.classList.add('hidden');
+    refreshIcons();
+    return;
+  }
+
+  const revealTarget = () => {
+    splashEl.classList.add('hidden');
+    splashEl.classList.remove('splash-leaving');
+    loginScreenEl.classList.toggle('hidden', screen !== 'login');
+    appShellEl.classList.toggle('hidden', screen !== 'app');
+    refreshIcons();
+  };
+
+  if (!splashEl.classList.contains('hidden')) {
+    splashEl.classList.add('splash-leaving');
+    screenTransitionTimer = setTimeout(revealTarget, 320);
+  } else {
+    revealTarget();
+  }
 }
 
 function getCleanPath(rawPath = window.location.pathname) {
@@ -232,6 +269,7 @@ function updateAdminProfileUI(user) {
 
 async function verifySessionWithBackend(firebaseUser) {
   if (!firebaseUser) {
+    await waitForIntroIfNeeded();
     state.authenticated = false;
     state.user = null;
     if (window.location.pathname !== '/login') {
@@ -242,8 +280,11 @@ async function verifySessionWithBackend(firebaseUser) {
   }
 
   showScreen('splash');
+  if (splashStatusEl && state.introCompleted) {
+    splashStatusEl.textContent = 'Verifying KS Finance admin session...';
+  }
   try {
-    const session = await api.get('/api/auth');
+    const [session] = await Promise.all([api.get('/api/auth'), waitForIntroIfNeeded()]);
     state.authenticated = true;
     state.user = session.user;
     state.todayIST = session.today_ist || getTodayISTClient();
@@ -253,6 +294,7 @@ async function verifySessionWithBackend(firebaseUser) {
     showScreen('app');
     await Promise.all([renderCurrentRoute(), refreshBadges()]);
   } catch (err) {
+    await waitForIntroIfNeeded();
     await handleUnauthorized(err.message || 'Authorization failed.');
   }
 }

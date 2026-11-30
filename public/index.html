@@ -25,12 +25,17 @@ https://github.com/Kishore22-P/COLLECT-PRO
 </head>
 
 <body>
-  <!-- Auth Boot Splash -->
+  <!-- Animated Brand Intro & Auth Boot Splash -->
   <div id="auth-splash" class="auth-splash">
+    <div class="splash-ambient" aria-hidden="true"></div>
     <div class="auth-splash-card">
-      <img src="/assets/ks-finance-logo.png" alt="KS Finance Logo" class="splash-logo" />
-      <div class="spinner"></div>
-      <p class="splash-text">Verifying KS Finance admin session...</p>
+      <div class="splash-logo-stage">
+        <img src="/assets/ks-finance-logo.png" alt="KS Finance — Track • Collect • Grow" class="splash-logo" />
+      </div>
+      <div class="splash-progress-track" aria-hidden="true">
+        <div class="splash-progress-fill"></div>
+      </div>
+      <p id="splash-status-text" class="splash-text">Track • Collect • Grow</p>
     </div>
   </div>
 
