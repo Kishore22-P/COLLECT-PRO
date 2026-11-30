@@ -8,7 +8,20 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const schemaPath = path.resolve(__dirname, '..', 'db', 'schema.sql');
 
 async function main() {
-  const databaseUrl = process.env.DATABASE_URL || process.env.POSTGRES_URL;
+  let databaseUrl =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.NEON_DATABASE_URL;
+
+  if (!databaseUrl) {
+    const prefixedKey = Object.keys(process.env).find(
+      (k) => /(_DATABASE_URL|_POSTGRES_URL)$/i.test(k) && process.env[k]?.trim()
+    );
+    if (prefixedKey) databaseUrl = process.env[prefixedKey];
+  }
   if (!databaseUrl) {
     console.error('Error: DATABASE_URL is missing in environment / .env file.');
     process.exit(1);

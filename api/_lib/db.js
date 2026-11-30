@@ -21,7 +21,24 @@ export function setDbForTests(adapter) {
 }
 
 function getDatabaseUrl() {
-  const url = process.env.DATABASE_URL || process.env.POSTGRES_URL || '';
+  let url =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.POSTGRES_PRISMA_URL ||
+    process.env.POSTGRES_URL_NON_POOLING ||
+    process.env.DATABASE_URL_UNPOOLED ||
+    process.env.NEON_DATABASE_URL ||
+    '';
+
+  if (!url.trim()) {
+    const prefixedKey = Object.keys(process.env).find(
+      (k) => /(_DATABASE_URL|_POSTGRES_URL)$/i.test(k) && process.env[k]?.trim()
+    );
+    if (prefixedKey) {
+      url = process.env[prefixedKey];
+    }
+  }
+
   if (!url.trim()) {
     throw new ApiError(
       503,
