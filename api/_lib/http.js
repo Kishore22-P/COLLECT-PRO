@@ -26,6 +26,41 @@ export function handleApiError(res, err) {
   }
 
   console.error('[KS Finance API Error]', err);
+
+  const errCode = err?.code || '';
+  if (errCode === '28P01' || errCode === '28000') {
+    return sendJson(res, 503, {
+      error: {
+        code: 'DATABASE_AUTH_FAILED',
+        message: 'Database authentication failed. Please verify the Neon DATABASE_URL password and username.'
+      }
+    });
+  }
+  if (errCode === '3D000') {
+    return sendJson(res, 503, {
+      error: {
+        code: 'DATABASE_NOT_FOUND',
+        message: 'Target PostgreSQL database name does not exist in DATABASE_URL.'
+      }
+    });
+  }
+  if (errCode === 'ENOTFOUND' || errCode === 'EAI_AGAIN') {
+    return sendJson(res, 503, {
+      error: {
+        code: 'DATABASE_HOST_NOT_FOUND',
+        message: 'Could not resolve the Neon database hostname. Please check DATABASE_URL.'
+      }
+    });
+  }
+  if (errCode === 'ETIMEDOUT' || errCode === 'ECONNREFUSED' || errCode === '57P01') {
+    return sendJson(res, 503, {
+      error: {
+        code: 'DATABASE_UNREACHABLE',
+        message: 'Could not connect to Neon PostgreSQL right now. Please try again in a moment.'
+      }
+    });
+  }
+
   return sendJson(res, 500, {
     error: {
       code: 'INTERNAL_ERROR',

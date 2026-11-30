@@ -1,15 +1,9 @@
-import { Pool as NeonPool, neonConfig } from '@neondatabase/serverless';
 import pg from 'pg';
 import { ApiError } from './http.js';
 
 // Keep PostgreSQL DATE (OID 1082) as exact 'YYYY-MM-DD' strings without timezone shifting.
 pg.types.setTypeParser(1082, (val) => val);
 pg.types.setTypeParser(1700, (val) => (val === null ? null : Number(val)));
-
-if (neonConfig?.types?.setTypeParser) {
-  neonConfig.types.setTypeParser(1082, (val) => val);
-  neonConfig.types.setTypeParser(1700, (val) => (val === null ? null : Number(val)));
-}
 
 let poolInstance = null;
 let schemaReadyPromise = null;
@@ -18,6 +12,21 @@ let customDbForTests = null;
 export function setDbForTests(adapter) {
   customDbForTests = adapter;
   schemaReadyPromise = null;
+}
+
+function normalizeConnectionString(raw) {
+  let cleaned = String(raw || '').trim();
+  // Handle accidental copy of Neon's `psql 'postgresql://...'` snippet or surrounding quotes
+  if (/^psql\s+/i.test(cleaned)) {
+    cleaned = cleaned.replace(/^psql\s+/i, '').trim();
+  }
+  if (
+    (cleaned.startsWith("'") && cleaned.endsWith("'")) ||
+    (cleaned.startsWith('"') && cleaned.endsWith('"'))
+  ) {
+    cleaned = cleaned.slice(1, -1).trim();
+  }
+  return cleaned;
 }
 
 function getDatabaseUrl() {
@@ -39,14 +48,15 @@ function getDatabaseUrl() {
     }
   }
 
-  if (!url.trim()) {
+  const normalized = normalizeConnectionString(url);
+  if (!normalized) {
     throw new ApiError(
       503,
       'DATABASE_NOT_CONFIGURED',
       'Neon PostgreSQL DATABASE_URL environment variable is not configured.'
     );
   }
-  return url.trim();
+  return normalized;
 }
 
 function isLocalDatabase(url) {
@@ -56,25 +66,19 @@ function isLocalDatabase(url) {
 function getPool() {
   if (poolInstance) return poolInstance;
   const connectionString = getDatabaseUrl();
+  const isLocal = isLocalDatabase(connectionString);
 
-  if (isLocalDatabase(connectionString)) {
-    poolInstance = new pg.Pool({
-      connectionString,
-      ssl: false,
-      max: 5
-    });
-  } else if (connectionString.includes('neon.tech')) {
-    poolInstance = new NeonPool({
-      connectionString,
-      max: 5
-    });
-  } else {
-    poolInstance = new pg.Pool({
-      connectionString,
-      ssl: { rejectUnauthorized: false },
-      max: 5
-    });
-  }
+  poolInstance = new pg.Pool({
+    connectionString,
+    ssl: isLocal ? false : { rejectUnauthorized: false },
+    max: 3,
+    idleTimeoutMillis: 10000,
+    connectionTimeoutMillis: 10000
+  });
+
+  poolInstance.on('error', (err) => {
+    console.error('[KS Finance PG Pool Error]', err?.message || err);
+  });
 
   return poolInstance;
 }
