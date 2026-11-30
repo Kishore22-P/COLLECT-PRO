@@ -54,7 +54,7 @@ const viewRoot = document.getElementById('view-root');
 const sidebarEl = document.getElementById('sidebar');
 const sidebarBackdrop = document.getElementById('sidebar-backdrop');
 
-const INTRO_DURATION_MS = 1650;
+const INTRO_DURATION_MS = 2100;
 const introPromise = new Promise((resolve) => {
   setTimeout(() => {
     state.introCompleted = true;
@@ -100,7 +100,7 @@ function showScreen(screen) {
 
   if (!splashEl.classList.contains('hidden')) {
     splashEl.classList.add('splash-leaving');
-    screenTransitionTimer = setTimeout(revealTarget, 320);
+    screenTransitionTimer = setTimeout(revealTarget, 420);
   } else {
     revealTarget();
   }

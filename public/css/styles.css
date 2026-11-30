@@ -79,133 +79,183 @@ button, input, select, textarea {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, var(--navy-deep) 0%, var(--navy) 55%, var(--navy-soft) 100%);
+  background: radial-gradient(circle at 50% 42%, #132F6F 0%, var(--navy) 48%, var(--navy-deep) 100%);
   padding: 24px;
   overflow: hidden;
   opacity: 1;
   transform: scale(1);
-  transition: opacity 0.35s ease, transform 0.35s ease;
+  filter: blur(0px);
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1), transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), filter 0.42s ease;
 }
 
 .auth-splash.splash-leaving {
   opacity: 0;
-  transform: scale(1.03);
+  transform: scale(1.06);
+  filter: blur(6px);
   pointer-events: none;
 }
 
 .splash-ambient {
   position: absolute;
-  inset: -20%;
+  inset: -25%;
   background:
-    radial-gradient(circle at 25% 25%, rgba(21, 94, 239, 0.42), transparent 42%),
-    radial-gradient(circle at 75% 75%, rgba(14, 159, 76, 0.32), transparent 42%),
-    radial-gradient(circle at 65% 20%, rgba(245, 158, 11, 0.2), transparent 36%);
-  animation: ksAmbientPulse 3.2s ease-in-out infinite alternate;
+    radial-gradient(circle at 22% 28%, rgba(21, 94, 239, 0.36), transparent 40%),
+    radial-gradient(circle at 78% 72%, rgba(14, 159, 76, 0.28), transparent 40%),
+    radial-gradient(circle at 58% 18%, rgba(245, 158, 11, 0.2), transparent 34%);
+  animation: ksAmbientPulse 4s ease-in-out infinite alternate;
   pointer-events: none;
 }
 
-.auth-splash-card {
+.splash-stage {
   position: relative;
   z-index: 1;
-  background: var(--surface);
-  border-radius: 22px;
-  padding: 38px 36px 30px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
-  box-shadow: 0 24px 60px rgba(4, 13, 36, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.25);
-  max-width: 390px;
-  width: 100%;
-  overflow: hidden;
-  animation: ksCardEnter 0.72s cubic-bezier(0.22, 1, 0.36, 1) both;
+  perspective: 900px;
 }
 
-.auth-splash-card::after {
-  content: '';
-  position: absolute;
-  top: 0;
-  left: -120%;
-  width: 70%;
-  height: 100%;
-  background: linear-gradient(105deg, transparent 20%, rgba(255, 255, 255, 0.55) 50%, transparent 80%);
-  animation: ksSheenSweep 1.35s 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  pointer-events: none;
-}
-
-.splash-logo-stage {
+.splash-emblem {
+  position: relative;
+  width: 268px;
+  height: 268px;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 22px;
+  margin-bottom: 24px;
+}
+
+.splash-ripple {
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  border: 2px solid rgba(96, 165, 250, 0.45);
+  animation: ksRippleWave 1.9s 0.25s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  pointer-events: none;
+}
+
+.splash-orbit {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 4px;
+  background: conic-gradient(
+    from 0deg,
+    rgba(21, 94, 239, 0.95) 0deg,
+    rgba(14, 159, 76, 0.95) 120deg,
+    rgba(245, 158, 11, 0.95) 240deg,
+    rgba(21, 94, 239, 0.15) 310deg,
+    rgba(21, 94, 239, 0.95) 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  animation: ksOrbitSpin 2.4s linear infinite, ksEmblemAppear 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.splash-medallion {
+  position: relative;
+  width: 238px;
+  height: 238px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-shadow:
+    0 22px 54px rgba(4, 13, 36, 0.55),
+    0 0 36px rgba(21, 94, 239, 0.25);
+  animation: ksMedallionReveal 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 .splash-logo {
-  max-width: 260px;
   width: 100%;
+  max-width: 196px;
   height: auto;
-  animation: ksLogoPop 0.85s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: ksLogoFloat 2.8s 0.7s ease-in-out infinite alternate;
 }
 
-.splash-progress-track {
-  height: 5px;
-  width: 100%;
-  background: #E2E8F0;
-  border-radius: 999px;
-  overflow: hidden;
-  margin: 0 auto 14px;
-}
-
-.splash-progress-fill {
-  height: 100%;
-  width: 0%;
-  border-radius: 999px;
-  background: linear-gradient(90deg, var(--navy), var(--royal), var(--green), var(--gold));
-  animation: ksProgressRun 1.5s 0.15s cubic-bezier(0.4, 0, 0.2, 1) forwards;
-}
-
-.splash-text {
-  color: var(--navy);
+.splash-tagline-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
   font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
-  font-size: 0.9rem;
+  font-size: 1.05rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  margin: 0;
-  animation: ksFadeUp 0.6s 0.35s ease both;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #F8FAFC;
 }
 
-@keyframes ksCardEnter {
-  from {
+.splash-word {
+  opacity: 0;
+  animation: ksWordSlide 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.splash-word.w1 { animation-delay: 0.45s; }
+.splash-word.w2 { animation-delay: 0.7s; }
+.splash-word.w3 { animation-delay: 0.95s; }
+
+.splash-sep {
+  opacity: 0;
+  font-size: 1.2rem;
+  animation: ksWordSlide 0.45s ease forwards;
+}
+.splash-sep.s1 { color: var(--gold); animation-delay: 0.58s; }
+.splash-sep.s2 { color: #4ADE80; animation-delay: 0.83s; }
+
+.splash-status {
+  margin: 12px 0 0;
+  min-height: 20px;
+  font-size: 0.82rem;
+  color: #94A3B8;
+  letter-spacing: 0.02em;
+}
+
+@keyframes ksMedallionReveal {
+  0% {
     opacity: 0;
-    transform: translateY(22px) scale(0.88);
+    transform: scale(0.55) rotateX(16deg) translateY(20px);
   }
-  to {
+  65% {
     opacity: 1;
-    transform: translateY(0) scale(1);
+    transform: scale(1.04) rotateX(0deg) translateY(-2px);
   }
-}
-
-@keyframes ksLogoPop {
-  from {
-    opacity: 0;
-    transform: scale(0.9);
-  }
-  to {
+  100% {
     opacity: 1;
-    transform: scale(1);
+    transform: scale(1) rotateX(0deg) translateY(0);
   }
 }
 
-@keyframes ksSheenSweep {
-  from { left: -120%; }
-  to { left: 160%; }
+@keyframes ksEmblemAppear {
+  from { opacity: 0; transform: scale(0.75) rotate(0deg); }
+  to { opacity: 1; transform: scale(1) rotate(120deg); }
 }
 
-@keyframes ksProgressRun {
-  from { width: 0%; }
-  to { width: 100%; }
+@keyframes ksOrbitSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
 }
 
-@keyframes ksFadeUp {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+@keyframes ksRippleWave {
+  0% { transform: scale(0.92); opacity: 0.7; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+
+@keyframes ksLogoFloat {
+  from { transform: translateY(0px); }
+  to { transform: translateY(-4px); }
+}
+
+@keyframes ksWordSlide {
+  from { opacity: 0; transform: translateY(10px); filter: blur(4px); }
+  to { opacity: 1; transform: translateY(0); filter: blur(0px); }
+}
+
+@keyframes ksCardGlideIn {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @keyframes ksAmbientPulse {
@@ -213,21 +263,22 @@ button, input, select, textarea {
   to { transform: scale(1.06) rotate(2deg); opacity: 1; }
 }
 
-.login-screen:not(.hidden) {
-  animation: ksFadeUp 0.4s ease both;
+.login-screen:not(.hidden) .login-auth-card {
+  animation: ksCardGlideIn 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .auth-splash-card,
+  .splash-medallion,
+  .splash-orbit,
+  .splash-ripple,
   .splash-logo,
-  .splash-progress-fill,
-  .splash-text,
+  .splash-word,
+  .splash-sep,
   .splash-ambient,
-  .auth-splash-card::after,
-  .login-screen:not(.hidden) {
+  .login-screen:not(.hidden) .login-auth-card {
     animation: none !important;
+    opacity: 1 !important;
   }
-  .splash-progress-fill { width: 100%; }
 }
 
 .spinner {
@@ -271,124 +322,31 @@ button, input, select, textarea {
   position: relative;
   z-index: 1;
   width: 100%;
-  max-width: 1040px;
-  display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  gap: 28px;
-  align-items: center;
-}
-
-.login-brand-panel {
-  color: #fff;
-  padding: 16px 8px;
-}
-
-.login-logo-box {
-  display: inline-block;
-  background: #fff;
-  padding: 14px 22px;
-  border-radius: 16px;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.28);
-  margin-bottom: 22px;
-}
-
-.login-logo {
-  display: block;
-  width: 240px;
-  max-width: 100%;
-  height: auto;
-}
-
-.login-tagline-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 14px;
-  background: rgba(255, 255, 255, 0.12);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 999px;
-  font-size: 0.82rem;
-  font-weight: 600;
-  color: #E2E8F0;
-  margin-bottom: 16px;
-}
-
-.login-tagline-pill i, .login-tagline-pill svg {
-  width: 15px;
-  height: 15px;
-  color: #4ADE80;
-}
-
-.login-brand-panel h1 {
-  color: #fff;
-  font-size: clamp(1.65rem, 3vw, 2.35rem);
-  line-height: 1.2;
-  margin-bottom: 14px;
-}
-
-.login-lead {
-  color: #CBD5E1;
-  font-size: 1rem;
-  line-height: 1.6;
-  margin: 0 0 26px;
-  max-width: 520px;
-}
-
-.login-highlights {
-  display: grid;
-  gap: 14px;
-}
-
-.highlight-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 12px 16px;
-  border-radius: var(--radius-md);
-}
-
-.highlight-dot {
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-  margin-top: 6px;
-  flex-shrink: 0;
-}
-
-.highlight-dot.green { background: #22C55E; box-shadow: 0 0 10px rgba(34, 197, 94, 0.6); }
-.highlight-dot.gold { background: #FBBF24; box-shadow: 0 0 10px rgba(251, 191, 36, 0.6); }
-.highlight-dot.blue { background: #60A5FA; box-shadow: 0 0 10px rgba(96, 165, 250, 0.6); }
-
-.highlight-item strong {
-  display: block;
-  font-size: 0.94rem;
-  color: #fff;
-}
-
-.highlight-item small {
-  color: #CBD5E1;
-  font-size: 0.82rem;
+  max-width: 440px;
+  margin: 0 auto;
 }
 
 .login-auth-card {
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: 22px;
   padding: 36px 32px;
   box-shadow: var(--shadow-lg);
   border: 1px solid rgba(255, 255, 255, 0.25);
 }
 
-.login-mobile-logo {
-  display: none;
+.login-card-logo {
   text-align: center;
-  margin-bottom: 16px;
+  margin-bottom: 18px;
 }
 
-.login-mobile-logo img {
-  max-width: 190px;
+.login-card-logo img {
+  max-width: 215px;
+  width: 100%;
   height: auto;
+}
+
+.login-card-header {
+  text-align: center;
 }
 
 .login-card-header h2 {
@@ -1766,17 +1724,6 @@ table.data-table tbody tr:hover {
 }
 
 @media (max-width: 900px) {
-  .login-container {
-    grid-template-columns: 1fr;
-    max-width: 480px;
-  }
-  .login-brand-panel {
-    display: none;
-  }
-  .login-mobile-logo {
-    display: block;
-  }
-
   .mobile-only { display: inline-flex; }
   .sidebar-collapse-btn { display: none; }
 
