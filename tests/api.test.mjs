@@ -48,7 +48,7 @@ function createInMemoryDb() {
     if (/SELECT \* FROM app_settings/i.test(sql)) {
       return { rows: [{ ...state.app_settings }] };
     }
-    if (/INSERT INTO app_settings/i.test(sql) && /ON CONFLICT \(id\) DO UPDATE/i.test(sql)) {
+    if (/UPDATE app_settings SET/i.test(sql) || (/INSERT INTO app_settings/i.test(sql) && params.length > 0)) {
       if (params.length === 0) {
         return { rows: [{ ...state.app_settings }] };
       }
