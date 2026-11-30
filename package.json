@@ -1,0 +1,21 @@
+{
+  "name": "ks-finance",
+  "version": "1.0.0",
+  "private": true,
+  "description": "KS Finance — Track • Collect • Grow. Complete web application for daily finance & collection management.",
+  "type": "module",
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "db:init": "node scripts/init-db.mjs",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "dependencies": {
+    "@neondatabase/serverless": "^0.10.4",
+    "dotenv": "^16.4.7",
+    "jose": "^5.9.6",
+    "pg": "^8.13.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  }
+}

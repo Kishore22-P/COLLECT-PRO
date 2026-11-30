@@ -1,0 +1,304 @@
+https://github.com/Kishore22-P/COLLECT-PRO
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1F4B" />
+  <meta name="description"
+    content="KS Finance — Track • Collect • Grow. Complete web application for customer loans, daily collections, receipts, overdue alerts, and financial reports." />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>KS Finance — Track • Collect • Grow</title>
+  <link rel="icon" type="image/png" href="/assets/favicon.png" />
+  <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.469.0/dist/umd/lucide.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>
+</head>
+
+<body>
+  <!-- Auth Boot Splash -->
+  <div id="auth-splash" class="auth-splash">
+    <div class="auth-splash-card">
+      <img src="/assets/ks-finance-logo.png" alt="KS Finance Logo" class="splash-logo" />
+      <div class="spinner"></div>
+      <p class="splash-text">Verifying KS Finance admin session...</p>
+    </div>
+  </div>
+
+  <!-- Login Page (Module 1) -->
+  <main id="login-screen" class="login-screen hidden" aria-label="KS Finance Admin Login">
+    <div class="login-backdrop"></div>
+    <div class="login-container">
+      <section class="login-brand-panel">
+        <div class="login-logo-box">
+          <img src="/assets/ks-finance-logo.png" alt="KS Finance — Track • Collect • Grow" class="login-logo" />
+        </div>
+        <div class="login-tagline-pill">
+          <i data-lucide="shield-check"></i>
+          <span>Private Admin Financial Register</span>
+        </div>
+        <h1>Digital Finance &amp; Daily Collection Management</h1>
+        <p class="login-lead">
+          Replace paper registers with real-time loan tracking, instant payment receipts,
+          IST overdue monitoring, and monthly/yearly profit clarity.
+        </p>
+        <div class="login-highlights">
+          <div class="highlight-item">
+            <span class="highlight-dot green"></span>
+            <div>
+              <strong>Daily Collection Register</strong>
+              <small>One-tap installment &amp; partial payment recording</small>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-dot gold"></span>
+            <div>
+              <strong>Auto IST Overdue Detection</strong>
+              <small>Automatic Asia/Kolkata due &amp; overdue day tracking</small>
+            </div>
+          </div>
+          <div class="highlight-item">
+            <span class="highlight-dot blue"></span>
+            <div>
+              <strong>Neon PostgreSQL + Printable Receipts</strong>
+              <small>Permanent audit-ready ledger with instant receipts</small>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="login-auth-card">
+        <div class="login-mobile-logo">
+          <img src="/assets/ks-finance-logo.png" alt="KS Finance Logo" />
+        </div>
+        <div class="login-card-header">
+          <span class="badge badge-royal">Single Admin Portal</span>
+          <h2>Welcome Back</h2>
+          <p>Sign in with the authorized KS Finance Google account to continue.</p>
+        </div>
+
+        <div id="login-error-box" class="alert alert-danger hidden" role="alert">
+          <i data-lucide="alert-circle"></i>
+          <div id="login-error-text"></div>
+        </div>
+
+        <button id="google-signin-btn" type="button" class="btn-google">
+          <svg class="google-svg" viewBox="0 0 24 24" aria-hidden="true">
+            <path fill="#4285F4"
+              d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+            <path fill="#34A853"
+              d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+            <path fill="#FBBC05"
+              d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+            <path fill="#EA4335"
+              d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+          </svg>
+          <span>Continue with Google</span>
+        </button>
+
+        <button id="google-redirect-btn" type="button" class="btn-link-subtle">
+          Popup blocked? Use full-page Google Sign-In redirect
+        </button>
+
+        <div class="login-security-note">
+          <i data-lucide="lock"></i>
+          <span>Session stays signed in securely on this device. No customer or employee access.</span>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Authenticated Application Shell -->
+  <div id="app-shell" class="app-shell hidden">
+    <!-- Mobile Drawer Overlay -->
+    <div id="sidebar-backdrop" class="sidebar-backdrop hidden"></div>
+
+    <!-- Collapsible Sidebar Navigation -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-header">
+        <a href="/dashboard" class="sidebar-brand" data-route="/dashboard">
+          <div class="sidebar-logo-wrap">
+            <img src="/assets/ks-finance-logo.png" alt="KS Finance" class="sidebar-logo-full" />
+            <img src="/assets/icon-192.png" alt="KS" class="sidebar-logo-mini" />
+          </div>
+        </a>
+        <button id="sidebar-collapse-btn" class="icon-btn sidebar-collapse-btn" title="Toggle Sidebar"
+          aria-label="Toggle Sidebar">
+          <i data-lucide="panel-left-close"></i>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav" id="sidebar-nav">
+        <div class="nav-group">
+          <div class="nav-group-label">Overview</div>
+          <a href="/dashboard" class="nav-item" data-route="/dashboard">
+            <i data-lucide="layout-dashboard"></i>
+            <span class="nav-label">Dashboard</span>
+          </a>
+          <a href="/notifications" class="nav-item" data-route="/notifications">
+            <i data-lucide="bell"></i>
+            <span class="nav-label">Notifications</span>
+            <span id="nav-badge-notifications" class="nav-badge hidden">0</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Daily Register</div>
+          <a href="/daily-collection" class="nav-item" data-route="/daily-collection">
+            <i data-lucide="wallet"></i>
+            <span class="nav-label">Daily Collection</span>
+          </a>
+          <a href="/add-customer" class="nav-item" data-route="/add-customer">
+            <i data-lucide="user-plus"></i>
+            <span class="nav-label">Add Customer</span>
+          </a>
+          <a href="/customers" class="nav-item" data-route="/customers">
+            <i data-lucide="users"></i>
+            <span class="nav-label">Customer Management</span>
+          </a>
+          <a href="/money-given" class="nav-item" data-route="/money-given">
+            <i data-lucide="banknote"></i>
+            <span class="nav-label">Money Given Records</span>
+          </a>
+          <a href="/overdue" class="nav-item" data-route="/overdue">
+            <i data-lucide="alert-triangle"></i>
+            <span class="nav-label">Due &amp; Overdue</span>
+            <span id="nav-badge-overdue" class="nav-badge nav-badge-danger hidden">0</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Ledger &amp; Reports</div>
+          <a href="/payments" class="nav-item" data-route="/payments">
+            <i data-lucide="receipt"></i>
+            <span class="nav-label">Payment History</span>
+          </a>
+          <a href="/monthly-reports" class="nav-item" data-route="/monthly-reports">
+            <i data-lucide="calendar-range"></i>
+            <span class="nav-label">Monthly Reports</span>
+          </a>
+          <a href="/yearly-reports" class="nav-item" data-route="/yearly-reports">
+            <i data-lucide="bar-chart-3"></i>
+            <span class="nav-label">Yearly Reports</span>
+          </a>
+          <a href="/expenses" class="nav-item" data-route="/expenses">
+            <i data-lucide="credit-card"></i>
+            <span class="nav-label">Expenses</span>
+          </a>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">System</div>
+          <a href="/settings" class="nav-item" data-route="/settings">
+            <i data-lucide="settings"></i>
+            <span class="nav-label">Settings</span>
+          </a>
+        </div>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="admin-profile-chip">
+          <div id="sidebar-admin-avatar" class="admin-avatar">KS</div>
+          <div class="admin-meta">
+            <strong id="sidebar-admin-name">KS Admin</strong>
+            <small id="sidebar-admin-email">admin@ksfinance</small>
+          </div>
+        </div>
+        <button id="sidebar-logout-btn" class="btn-logout" title="Sign Out">
+          <i data-lucide="log-out"></i>
+          <span class="nav-label">Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="main-wrapper">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="mobile-menu-btn" class="icon-btn mobile-only" aria-label="Open Menu">
+            <i data-lucide="menu"></i>
+          </button>
+          <div class="topbar-title-block">
+            <h1 id="page-title">Dashboard</h1>
+            <div class="topbar-meta">
+              <span class="ist-pill" id="topbar-ist-date">IST</span>
+              <span class="tagline-subtle" id="topbar-tagline">Track • Collect • Grow</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button id="install-pwa-btn" class="btn btn-outline btn-sm hidden" title="Install KS Finance App">
+            <i data-lucide="download"></i>
+            <span class="hide-sm">Install App</span>
+          </button>
+          <a href="/daily-collection" class="btn btn-success btn-sm" data-route="/daily-collection">
+            <i data-lucide="indian-rupee"></i>
+            <span class="hide-sm">Collect</span>
+          </a>
+          <a href="/add-customer" class="btn btn-primary btn-sm" data-route="/add-customer">
+            <i data-lucide="user-plus"></i>
+            <span class="hide-sm">Add Customer</span>
+          </a>
+          <a href="/notifications" class="icon-btn notification-trigger" data-route="/notifications"
+            title="Notifications" aria-label="Notifications">
+            <i data-lucide="bell"></i>
+            <span id="topbar-badge-notifications" class="dot-badge hidden">0</span>
+          </a>
+        </div>
+      </header>
+
+      <main id="view-root" class="view-root"></main>
+    </div>
+
+    <!-- Mobile Bottom Navigation -->
+    <nav class="mobile-bottom-nav" aria-label="Mobile Navigation">
+      <a href="/dashboard" class="bottom-nav-item" data-route="/dashboard">
+        <i data-lucide="layout-dashboard"></i>
+        <span>Home</span>
+      </a>
+      <a href="/daily-collection" class="bottom-nav-item" data-route="/daily-collection">
+        <i data-lucide="wallet"></i>
+        <span>Collect</span>
+      </a>
+      <a href="/customers" class="bottom-nav-item" data-route="/customers">
+        <i data-lucide="users"></i>
+        <span>Customers</span>
+      </a>
+      <a href="/overdue" class="bottom-nav-item" data-route="/overdue">
+        <i data-lucide="alert-triangle"></i>
+        <span>Overdue</span>
+        <span id="mobile-badge-overdue" class="mobile-nav-badge hidden">0</span>
+      </a>
+      <button id="mobile-more-btn" type="button" class="bottom-nav-item">
+        <i data-lucide="grid"></i>
+        <span>More</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- Reusable Modal Container -->
+  <div id="modal-root" class="modal-root hidden" role="dialog" aria-modal="true">
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+    <div id="modal-dialog" class="modal-dialog"></div>
+  </div>
+
+  <!-- Printable Receipt Area (Populated dynamically on print) -->
+  <div id="print-root" class="print-root"></div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-root" class="toast-root" aria-live="polite"></div>
+
+  <script type="module" src="/js/app.js"></script>
+</body>
+
+</html>

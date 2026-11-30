@@ -1,0 +1,35 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
+  "buildCommand": null,
+  "functions": {
+    "api/*.js": {
+      "maxDuration": 15
+    }
+  },
+  "rewrites": [
+    { "source": "/api/customers/:id", "destination": "/api/customers?id=:id" },
+    { "source": "/api/loans/:id", "destination": "/api/loans?id=:id" },
+    { "source": "/api/payments/:id", "destination": "/api/payments?id=:id" },
+    { "source": "/api/expenses/:id", "destination": "/api/expenses?id=:id" },
+    { "source": "/api/reports/:type", "destination": "/api/reports?type=:type" },
+    {
+      "source": "/((?!api/|assets/|css/|js/|manifest\\.webmanifest|sw\\.js|favicon\\.png).*)",
+      "destination": "/index.html"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/sw.js",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-cache, no-store, must-revalidate" }
+      ]
+    },
+    {
+      "source": "/api/(.*)",
+      "headers": [
+        { "key": "Cache-Control", "value": "no-store" }
+      ]
+    }
+  ]
+}
